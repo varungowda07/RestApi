@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class ProductController {
     private ProductService productService;
     //create product
     @PostMapping
+    @PreAuthorize("hasAuthority('ROLE_SELLER')")
     public ResponseEntity<ProductDto> createProduct(@RequestBody ProductDto productDto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.createProduct(productDto));
     }
@@ -29,10 +31,12 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.OK).body(productService.getProductById(id));
     }
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_SELLER')")
     public ResponseEntity<ProductDto> updateProductById(@PathVariable Long id, @RequestBody ProductDto productDto) {
         return ResponseEntity.status(HttpStatus.OK).body(productService.updateProductById(id,productDto));
     }
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<String> delteById(@PathVariable Long id) {
         return ResponseEntity.status(HttpStatus.OK).body(productService.deleteById(id));
     }

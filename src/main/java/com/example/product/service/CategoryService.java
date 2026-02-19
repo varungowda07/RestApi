@@ -17,8 +17,7 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor
 public class CategoryService {
-    @Autowired
-    private CategoryRepository categoryRepository;
+    private final CategoryRepository categoryRepository;
     public CategoryDto createCategory(CategoryDto categoryDto) {
         String categoryName = categoryDto.getName().trim();
         System.out.println(categoryName);

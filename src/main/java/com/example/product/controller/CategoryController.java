@@ -5,8 +5,10 @@ import com.example.product.exception.CategoryAlreadyExist;
 import com.example.product.exception.CategoryNameValidationException;
 import com.example.product.service.CategoryService;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,22 +17,13 @@ import java.util.List;
 @RequestMapping("/api/category")
 @AllArgsConstructor
 public class CategoryController {
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
     //create category
     @PostMapping
-    private ResponseEntity<?> createCategory(@RequestBody CategoryDto categoryDto)  {
-//        try{
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> createCategory(@RequestBody CategoryDto categoryDto)  {
             CategoryDto newCategoryDto = categoryService.createCategory(categoryDto);
             return ResponseEntity.status(HttpStatus.CREATED).body(newCategoryDto);
-//
-//        }
-//        catch (CategoryAlreadyExist e) {
-//            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-//
-//        }
-//        catch (CategoryNameValidationException e){
-//            return ResponseEntity.status(HttpStatus.LENGTH_REQUIRED).body(e.getMessage());
-//        }
 
     }
     @GetMapping
@@ -43,10 +36,12 @@ public class CategoryController {
         return categoryService.getCategoryById(id);
     }
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public CategoryDto uodateCategoryById(@PathVariable Long id,@RequestBody CategoryDto categoryDto) {
       return categoryService.updateCategoryById(id,categoryDto);
     }
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public String deleteCategory(@PathVariable Long id) {
         return categoryService.deleteById(id);
     }
